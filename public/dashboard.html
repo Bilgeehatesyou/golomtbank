@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Голомт банк — Хянах самбар</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="mark"><span class="swatch">₮</span> Голомт Банк</div>
+    <div class="who">
+      <span id="whoami"></span>
+      <button class="btn secondary small" id="logoutBtn">Гарах</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- ДАНСНЫ ХЭСЭГ -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Миний дансууд</h3>
+        <button class="btn small secondary" id="openAccountBtn">+ Данс нээх</button>
+      </div>
+      <div id="accountsWrap" class="accounts-grid"></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- ШИНЭ ГҮЙЛГЭЭ -->
+      <div class="card">
+        <h3>Шинэ гүйлгээ</h3>
+        <p class="card-sub">Шаардлагатай бүх талбарыг бөглөнө үү.</p>
+        <div id="txBanner" class="banner"></div>
+        <form id="txForm" novalidate>
+          <div class="field" id="f-sender">
+            <label for="senderAccount">Шилжүүлэгч данс</label>
+            <input id="senderAccount" type="text" placeholder="Ж: 5000123456" />
+            <div class="field-error"></div>
+          </div>
+          <div class="field" id="f-receiver">
+            <label for="receiverAccount">Хүлээн авах данс</label>
+            <input id="receiverAccount" type="text" placeholder="Ж: 5000987654" />
+            <div class="field-error"></div>
+          </div>
+          <div class="row-2">
+            <div class="field" id="f-amount">
+              <label for="amount">Гүйлгээний дүн</label>
+              <input id="amount" type="text" inputmode="decimal" placeholder="0.00" />
+              <div class="field-error"></div>
+            </div>
+            <div class="field" id="f-currency">
+              <label for="currency">Валют</label>
+              <select id="currency">
+                <option value="MNT">MNT</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="CNY">CNY</option>
+                <option value="JPY">JPY</option>
+                <option value="RUB">RUB</option>
+                <option value="KRW">KRW</option>
+                <option value="GBP">GBP</option>
+              </select>
+              <div class="field-error"></div>
+            </div>
+          </div>
+          <div class="field" id="f-description">
+            <label for="description">Гүйлгээний утга</label>
+            <input id="description" type="text" placeholder="Ж: Түрээсийн төлбөр" maxlength="255" />
+            <div class="field-error"></div>
+          </div>
+          <button class="btn" type="submit" id="submitBtn">Гүйлгээ хийх</button>
+        </form>
+      </div>
+
+      <!-- ГҮЙЛГЭЭНИЙ ЖАГСААЛТ -->
+      <div class="card">
+        <h3>Гүйлгээний түүх</h3>
+        <p class="card-sub">Данс, утга, валют, огноогоор хайх боломжтой.</p>
+
+        <div class="search-bar">
+          <input class="q" id="searchQ" type="text" placeholder="Данс эсвэл утгаар хайх..." />
+          <select id="searchAccount"><option value="">Бүх данс</option></select>
+          <select id="searchCurrency">
+            <option value="">Бүх валют</option>
+            <option value="MNT">MNT</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="CNY">CNY</option>
+            <option value="JPY">JPY</option>
+            <option value="RUB">RUB</option>
+            <option value="KRW">KRW</option>
+            <option value="GBP">GBP</option>
+          </select>
+          <select id="searchDirection">
+            <option value="">Бүгд</option>
+            <option value="out">Илгээсэн</option>
+            <option value="in">Хүлээн авсан</option>
+          </select>
+          <input id="searchFrom" type="date" title="Эхлэх огноо" />
+          <input id="searchTo" type="date" title="Дуусах огноо" />
+          <button class="btn small" id="searchBtn" type="button">Хайх</button>
+        </div>
+
+        <div id="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Огноо</th>
+                <th>Шилжүүлэгч → Хүлээн авагч</th>
+                <th>Дүн</th>
+                <th>Утга</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state" style="display:none;">Гүйлгээ олдсонгүй.</div>
+        </div>
+
+        <div class="pagination">
+          <span id="pageInfo"></span>
+          <div class="btns">
+            <button class="btn secondary small" id="prevPage">Өмнөх</button>
+            <button class="btn secondary small" id="nextPage">Дараах</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ДАНСНЫ ХУУЛГА (хуудас руу харах) -->
+    <div class="card" id="statementCard" style="display:none;">
+      <div class="card-head">
+        <h3 id="statementTitle">Дансны хуулга</h3>
+        <button class="btn small secondary" id="closeStatement">Хаах</button>
+      </div>
+      <div id="statementBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Данс нээх modal -->
+<div id="openAccountModal" class="modal" style="display:none;">
+  <div class="modal-card">
+    <h3>Шинэ данс нээх</h3>
+    <div id="openAccountBanner" class="banner"></div>
+    <form id="openAccountForm">
+      <div class="field">
+        <label>Дансны төрөл</label>
+        <select id="newAccountType">
+          <option value="checking">Харилцах</option>
+          <option value="savings">Хадгаламж</option>
+          <option value="card">Карт</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Валют</label>
+        <select id="newAccountCurrency">
+          <option value="MNT">MNT</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="CNY">CNY</option>
+          <option value="JPY">JPY</option>
+          <option value="RUB">RUB</option>
+          <option value="KRW">KRW</option>
+          <option value="GBP">GBP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Эхний үлдэгдэл</label>
+        <input id="newAccountBalance" type="number" min="0" step="0.01" value="0" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" id="cancelOpenAccount">Болих</button>
+        <button type="submit" class="btn">Нээх</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Гүйлгээний дэлгэрэнгүй modal -->
+<div id="txModal" class="modal" style="display:none;">
+  <div class="modal-card">
+    <h3>Гүйлгээний дэлгэрэнгүй</h3>
+    <div id="txDetail"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="closeTxModal">Хаах</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

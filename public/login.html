@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Гүйлгээний систем — Нэвтрэх</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="auth-shell">
+  <div class="auth-brand">
+    <div class="mark"><span class="swatch">₮</span> Гүйлгээний Систем</div>
+    <h1 id="brandHeadline">Атомик шилжүүлэг, double-entry ledger, аудит бүхий бодит банкны загвар.</h1>
+    <div class="ledger">
+      <div class="row"><span>SESSION</span><span>secure · httpOnly cookie</span></div>
+      <div class="row"><span>STORAGE</span><span>MySQL · ACID · double-entry</span></div>
+      <div class="row"><span>AUTH</span><span>bcrypt (cost 12) · rate-limited</span></div>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <div id="banner" class="banner"></div>
+
+      <!-- Нэвтрэх форм -->
+      <div id="loginView">
+        <h2>Нэвтрэх</h2>
+        <p class="sub">Дансаа удирдахын тулд нэвтэрнэ үү.</p>
+        <form id="loginForm" novalidate>
+          <div class="field" id="f-login-username">
+            <label for="loginUsername">Хэрэглэгчийн нэр</label>
+            <input id="loginUsername" name="username" type="text" autocomplete="username" />
+            <div class="field-error"></div>
+          </div>
+          <div class="field" id="f-login-password">
+            <label for="loginPassword">Нууц үг</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
+            <div class="field-error"></div>
+          </div>
+          <button class="btn" type="submit" id="loginBtn">Нэвтрэх</button>
+        </form>
+        <div class="switch-link">
+          Шинэ хэрэглэгч үү? <button type="button" id="showRegister">Бүртгүүлэх</button>
+        </div>
+      </div>
+
+      <!-- Бүртгүүлэх форм -->
+      <div id="registerView" style="display:none;">
+        <h2>Бүртгүүлэх</h2>
+        <p class="sub">Шинэ хэрэглэгчийн эрх үүсгэнэ.</p>
+        <form id="registerForm" novalidate>
+          <div class="field" id="f-reg-username">
+            <label for="regUsername">Хэрэглэгчийн нэр</label>
+            <input id="regUsername" name="username" type="text" autocomplete="username" />
+            <div class="field-error"></div>
+            <div class="hint">Багадаа 3 тэмдэгт</div>
+          </div>
+          <div class="field" id="f-reg-password">
+            <label for="regPassword">Нууц үг</label>
+            <input id="regPassword" name="password" type="password" autocomplete="new-password" />
+            <div class="field-error"></div>
+            <div class="hint">Багадаа 6 тэмдэгт</div>
+          </div>
+          <button class="btn" type="submit" id="registerBtn">Бүртгүүлэх</button>
+        </form>
+        <div class="switch-link">
+          Бүртгэлтэй юу? <button type="button" id="showLogin">Нэвтрэх</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/login.js"></script>
+</body>
+</html>
